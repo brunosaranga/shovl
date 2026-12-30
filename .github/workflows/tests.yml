@@ -1,0 +1,38 @@
+name: Tests
+
+on:
+    push:
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        services:
+            postgres:
+                image: postgres:17
+                env:
+                    POSTGRES_PASSWORD: postgres
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd pg_isready
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+        env:
+            DJANGO_DEBUG: "1"
+            DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        defaults:
+            run:
+                working-directory: backend/shovl
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.13"
+            - run: pip install -r requirements.txt
+            - run: python manage.py test
